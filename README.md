@@ -11,7 +11,7 @@
 - **用户权限管理**: 支持管理员、指挥、演奏员等角色
 
 ### 🏗️ 技术架构
-- **后端**: Python FastAPI + PostgreSQL + Redis
+- **后端**: Python FastAPI + SQLite/PostgreSQL + Redis(可选)
 - **前端**: Next.js 14 + TypeScript + Tailwind CSS
 - **实时通信**: WebSocket + 高精度时间同步
 - **部署**: Docker + Nginx
@@ -24,13 +24,26 @@
 ## 🚀 快速开始
 
 ### 环境要求
-- Docker & Docker Compose
+- Docker & Docker Compose (可选)
 - Node.js 18+ (开发环境)
 - Python 3.11+ (开发环境)
-- PostgreSQL 15+ (开发环境)
 
 ### 一键部署
 
+#### 使用SQLite（推荐，简单部署）
+```bash
+# 克隆项目
+git clone <repository-url>
+cd MiaoYingAiYue
+
+# 使用简化版Docker Compose
+docker-compose -f docker-compose.simple.yml up -d
+
+# 查看服务状态
+docker-compose -f docker-compose.simple.yml ps
+```
+
+#### 使用PostgreSQL（生产环境）
 ```bash
 # 克隆项目
 git clone <repository-url>
@@ -45,16 +58,29 @@ docker-compose ps
 
 ### 开发环境
 
-#### 后端开发
+#### 快速启动（推荐）
+```bash
+# 一键启动开发环境
+./start-dev.sh
+```
+
+#### 手动启动
+
+**后端开发**
 ```bash
 cd backend
+
+# 创建虚拟环境
+python3 -m venv venv
+source venv/bin/activate  # Linux/Mac
+# 或 venv\\Scripts\\activate  # Windows
 
 # 安装依赖
 pip install -r requirements.txt
 
 # 配置环境变量
 cp .env.example .env
-# 编辑 .env 文件
+# 编辑 .env 文件（已默认配置为SQLite）
 
 # 初始化数据库
 python init_db.py
@@ -63,12 +89,15 @@ python init_db.py
 uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-#### 前端开发
+**前端开发**
 ```bash
 cd frontend
 
 # 安装依赖
 npm install
+
+# 创建环境配置
+echo "NEXT_PUBLIC_API_URL=http://localhost:8000" > .env.local
 
 # 启动开发服务器
 npm run dev
@@ -97,10 +126,13 @@ npm run dev
 
 #### 后端 (.env)
 ```env
-# 数据库
-DATABASE_URL=postgresql://user:password@localhost/miaoying_music
+# 数据库 (SQLite - 默认)
+DATABASE_URL=sqlite:///./miaoying_music.db
 
-# Redis
+# 或 PostgreSQL (生产环境)
+# DATABASE_URL=postgresql://user:password@localhost/miaoying_music
+
+# Redis (可选)
 REDIS_URL=redis://localhost:6379
 
 # JWT
